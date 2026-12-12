@@ -134,11 +134,7 @@ api.{$DOMAIN}, {$bskyFQDN} {
 	tls {$EMAIL4CERTS} {
           on_demand
         }
-#  add header for SearchV2
-#	reverse_proxy http://bsky:2584
-	reverse_proxy http://bsky:2584 {
-		header_up {$SEARCH_V2_OVERRIDE_HEADER} {$BSKY_SEARCH_V2_OVERRIDE_HEADER}
-        }
+	reverse_proxy http://bsky:2584
 }
 
 {$socialappFQDN} {
