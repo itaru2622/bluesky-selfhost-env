@@ -394,7 +394,8 @@ services:
       - BSKY_LABELS_FROM_ISSUER_DIDS=${BSKY_LABELS_FROM_ISSUER_DIDS}
       - BSKY_PUBLIC_URL=https://${bskyFQDN}
       - BSKY_REPO_PROVIDER=wss://${relayFQDN}
-      - BSKY_SEARCH_URL=https://${palomarFQDN}
+# unset BSKY_SEARCH_URL to use dataplane on SearchV2, rather than search connector endpoint (atproto PR6143).
+#     - BSKY_SEARCH_URL=https://${palomarFQDN}
       - BSKY_SERVER_DID=did:web:${bskyFQDN}
       - BSKY_SERVICE_SIGNING_KEY=${BSKY_SERVICE_SIGNING_KEY}
       - BSKY_VIDEO_PLAYLIST_URL_PATTERN=https://${videoFQDN}/watch/%s/%s/playlist.m3u8
