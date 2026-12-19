@@ -48,10 +48,10 @@ _dockerUP_network:
 docker-pull:
 	DOMAIN= asof=${asof} ${dockerCompose} -f ${f} pull
 
-build:: _buildx_mk
+#build:: _buildx_mk
 build::
-	BUILDX_BUILDER=bluesky-buildx COMPOSE_PROFILES=${COMPOSE_PROFILES} DOMAIN=${DOMAIN} asof=${asof} ${dockerCompose} -f ${f} build ${services}
-build:: _buildx_rm
+	COMPOSE_PROFILES=${COMPOSE_PROFILES} DOMAIN=${DOMAIN} asof=${asof} ${dockerCompose} -f ${f} build ${services}
+#build:: _buildx_rm
 
 _buildx_mk:
 	docker buildx create --name bluesky-buildx --driver docker-container
