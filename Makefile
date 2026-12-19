@@ -113,8 +113,8 @@ LOG_LEVEL_DEFAULT ?=debug
 #    export Sdep='caddy caddy-sidecar database redis opensearch test-wss test-ws test-indigo pgadmin'
 #    # no plc in Sdep, comparing below line.
 #
-Sdep  ?=caddy caddy-sidecar database redis opensearch plc test-wss test-ws test-indigo pgadmin
-Sbsky ?=pds relay bsky bsync social-app palomar
+Sdep  ?=caddy caddy-sidecar database redis plc test-wss test-ws test-indigo pgadmin
+Sbsky ?=pds relay bsky bsync social-app
 Sfeed ?=feed-generator
 #Sozone ?=ozone ozone-daemon
 Sozone ?=ozone-standalone
