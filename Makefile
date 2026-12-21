@@ -15,7 +15,6 @@ bskyFQDN      ?=bsky.${DOMAIN}
 feedgenFQDN   ?=feed-generator.${DOMAIN}
 jetstreamFQDN ?=jetstream.${DOMAIN}
 ozoneFQDN     ?=ozone.${DOMAIN}
-palomarFQDN   ?=palomar.${DOMAIN}
 pdsFQDN       ?=pds.${DOMAIN}
 plcFQDN       ?=plc.${DOMAIN}
 publicApiFQDN ?=public.api.${DOMAIN}
@@ -81,7 +80,7 @@ f ?=${wDir}/docker-compose.yaml
 
 # folders of repos
 #_nrepo  ?=atproto indigo social-app feed-generator did-method-plc pds ozone jetstream
-_nrepo   ?=atproto indigo social-app feed-generator did-method-plc ozone jetstream palomar video
+_nrepo   ?=atproto indigo social-app feed-generator did-method-plc ozone jetstream video
 repoDirs ?=$(addprefix ${rDir}/, ${_nrepo})
 
 #>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -94,7 +93,6 @@ gh_git ?=$(addsuffix :, git@github.com)
 # origin repo prefix to clone source, points code owner(org). DO NOT CHANGE THESE, FOR USUAL CASES. these are features for experts.
 origin_repo_bsky_prefix ?=${gh}bluesky-social/
 origin_repo_did_prefix  ?=${gh}did-method-plc/
-origin_repo_palomar_prefix  ?=${gh}itaru2622/
 origin_repo_video_prefix    ?=${gh}itaru2622/
 origin_repo_jetstream_prefix  ?=${gh}itaru2622/
 
@@ -110,7 +108,7 @@ LOG_LEVEL_DEFAULT ?=debug
 #  - following three lines allow you try-out integration/fediverse with official PLC and public CA(lets encrypt).
 #    export plcFQDN=plc.directory
 #    export EMAIL4CERTS=YOUR-VALID-EMAIL-ADDRESS
-#    export Sdep='caddy caddy-sidecar database redis opensearch test-wss test-ws test-indigo pgadmin'
+#    export Sdep='caddy caddy-sidecar database redis test-wss test-ws test-indigo pgadmin'
 #    # no plc in Sdep, comparing below line.
 #
 Sdep  ?=caddy caddy-sidecar database redis plc test-wss test-ws test-indigo pgadmin
@@ -147,11 +145,6 @@ ifneq ($(fork_repo_prefix),)
 	-(cd $@; git remote add fork ${fork_repo_prefix}indigo.git; git remote update fork)
 endif
 
-${rDir}/palomar:
-	git clone ${origin_repo_palomar_prefix}bluesky-palomar.git $@
-ifneq ($(fork_repo_prefix),)
-	-(cd $@; git remote add fork ${fork_repo_prefix}palomar.git; git remote update fork)
-endif
 
 ${rDir}/social-app:
 	git clone ${origin_repo_bsky_prefix}social-app.git $@
@@ -251,7 +244,6 @@ echo:
 	@echo "feedgenFQDN   ${feedgenFQDN}"
 	@echo "jetstreamFQDN ${jetstreamFQDN}"
 	@echo "ozoneFQDN     ${ozoneFQDN}"
-	@echo "palomarFQDN   ${palomarFQDN}"
 	@echo "pdsFQDN       ${pdsFQDN}"
 	@echo "plcFQDN       ${plcFQDN}"
 	@echo "publicApiFQDN ${publicApiFQDN}"
