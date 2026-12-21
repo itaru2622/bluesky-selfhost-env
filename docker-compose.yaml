@@ -10,8 +10,6 @@ volumes:
     name: caddy-config
   database:
     name: database
-  opensearch:
-    name: opensearch
   relay:
     name: relay
   bsky:
@@ -31,7 +29,6 @@ volumes:
 # ozone:
 # ozone-daemon:
 # plc:
-# palomar:
 # social-app:
 
 configs:
@@ -68,7 +65,6 @@ services:
       - feedgenFQDN=${feedgenFQDN}
       - jetstreamFQDN=${jetstreamFQDN}
       - ozoneFQDN=${ozoneFQDN}
-      - palomarFQDN=${palomarFQDN}
       - pdsFQDN=${pdsFQDN}
       - plcFQDN=${plcFQDN}
       - publicApiFQDN=${publicApiFQDN}
@@ -172,31 +168,6 @@ services:
     image: redis:8-trixie
     volumes:
       - redis:/data/
-    restart: always
-
-  opensearch:
-    image: itaru2622/bluesky-palomar-opensearch:${asof}
-    ports:
-      - 9200:9200
-    environment:
-      - GOINSECURE=${GOINSECURE}
-      - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED}
-      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
-      - bootstrap.memory_lock=true
-      - cluster.name=docker-cluster
-      - discovery.type=single-node
-      - http.host=0.0.0.0
-      - node.name=os-node
-      - plugins.security.disabled=true
-      - transport.host=127.0.0.1
-      - INDIGO_SSRF_PUBLIC_ONLY_SCENARIO=false
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    volumes:
-      - opensearch:/usr/share/opensearch/data/
     restart: always
 
   plc:
@@ -352,7 +323,7 @@ services:
       - BSKY_PUBLIC_URL=https://${bskyFQDN}
       - BSKY_REPO_PROVIDER=wss://${relayFQDN}
 # unset BSKY_SEARCH_URL to use dataplane on SearchV2, rather than search connector endpoint (atproto PR6143).
-#     - BSKY_SEARCH_URL=https://${palomarFQDN}
+#     - BSKY_SEARCH_URL=
       - BSKY_SERVER_DID=did:web:${bskyFQDN}
       - BSKY_SERVICE_SIGNING_KEY=${BSKY_SERVICE_SIGNING_KEY}
       - BSKY_VIDEO_PLAYLIST_URL_PATTERN=https://${videoFQDN}/watch/%s/%s/playlist.m3u8
@@ -451,36 +422,6 @@ services:
       - NODE_ENV=development
       - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED}
     restart: always
-
-  palomar:
-    image: itaru2622/bluesky-palomar:${asof}
-    ports:
-      - 3999:3999
-    volumes:
-      # supporting self-signed certificates, easiest way >>>>
-      - ./certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
-      # supporting self-signed certificates, easiest way <<<<
-    environment:
-      # refer https://github.com/bluesky-social/indigo/tree/main/cmd/palomar
-
-      - ATP_RELAY_HOST=wss://${relayFQDN}
-      - ATP_PLC_HOST=https://${plcFQDN}
-      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database/palomar
-#     - ES_CERT_FILE=
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
-      - ES_HOSTS=http://admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}@opensearch:9200
-      - ES_INSECURE_SSL=true
-      - ES_PASSWORD=
-      - ES_USERNAME=
-      - GOINSECURE=${GOINSECURE}
-      - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED}
-      - PALOMAR_BIND=0.0.0.0:3999
-      - INDIGO_SSRF_PUBLIC_ONLY_SCENARIO=false
-    restart: always
-    depends_on:
-      - opensearch
-      - database
-      - caddy
 
   jetstream:
     image: itaru2622/bluesky-jetstream:${asof}
