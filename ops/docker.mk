@@ -17,7 +17,6 @@ bskyFQDN=${bskyFQDN} \
 feedgenFQDN=${feedgenFQDN} \
 jetstreamFQDN=${jetstreamFQDN} \
 ozoneFQDN=${ozoneFQDN} \
-palomarFQDN=${palomarFQDN} \
 pdsFQDN=${pdsFQDN} \
 plcFQDN=${plcFQDN} \
 publicApiFQDN=${publicApiFQDN} \
