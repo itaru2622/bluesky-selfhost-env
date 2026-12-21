@@ -162,14 +162,6 @@ ozone-standalone.{$DOMAIN} {
 }
 
 
-{$palomarFQDN} {
-        import cors
-	tls {$EMAIL4CERTS} {
-          on_demand
-        }
-	reverse_proxy http://palomar:3999
-}
-
 {$feedgenFQDN} {
         import cors
 	tls {$EMAIL4CERTS} {
