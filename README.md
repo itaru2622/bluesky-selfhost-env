@@ -524,8 +524,9 @@ Therefore, all of the methods below are involved for safety when using self-sign
 | ozone          | https://github.com/bluesky-social/ozone.git            |
 | did-method-plc | https://github.com/did-method-plc/did-method-plc.git   |
 | jetstream      | https://github.com/bluesky-social/jetstream-legacy.git |
-| palomar        | https://github.com/itaru2622/bluesky-palomar.git       |
 | video          | https://github.com/itaru2622/bluesky-video-lun4.git    |
+|----------------|--------------------------------------------------------(belows are historical codes)|
+| palomar        | https://github.com/itaru2622/bluesky-palomar.git       |
 
 other dependencies:
 
