@@ -1,24 +1,27 @@
 diff --git a/services/bsky/api.ts b/services/bsky/api.ts
-index 19287a32b..43f79f4bd 100644
+index 0da5fc01e..6594c4f00 100644
 --- a/services/bsky/api.ts
 +++ b/services/bsky/api.ts
-@@ -1,18 +1,65 @@
+@@ -1,18 +1,59 @@
  import assert from 'node:assert'
  import cluster from 'node:cluster'
 -import { BskyAppView, ServerConfig } from '@atproto/bsky'
 +import * as bsky from '@atproto/bsky' // import all bsky features
  import { Secp256k1Keypair } from '@atproto/crypto'
  
+ const SHUTDOWN_TIMEOUT_BUFFER_MS = 90_000
+-const config = ServerConfig.readEnv()
++const config = bsky.ServerConfig.readEnv()
+ const shutdownTimeoutMs = config.httpDrainTimeoutMs + SHUTDOWN_TIMEOUT_BUFFER_MS
+ 
  const main = async () => {
    const env = getEnv()
--  const config = ServerConfig.readEnv()
-+  const config = bsky.ServerConfig.readEnv()
    assert(env.serviceSigningKey, 'must set BSKY_SERVICE_SIGNING_KEY')
    const signingKey = await Secp256k1Keypair.import(env.serviceSigningKey)
 -  const bsky = BskyAppView.create({ config, signingKey })
--  await bsky.start()
+-  const startPromise = bsky.start()
 +
-+// starts: involve logics in packages/dev-env/src/bsky.ts >>>>>>>>>>>>>
++// starts: backports from packages/dev-env/src/bsky.ts >>>>>>>>>>>>>
 +// Separate migration db in case migration changes some connection state that we need in the tests, e.g. "alter database ... set ..."
 +  const migrationDb = new bsky.Database({
 +      url: env.dbPostgresUrl,
@@ -47,33 +50,38 @@ index 19287a32b..43f79f4bd 100644
 +
 +  const bsyncSub = new bsky.BsyncSubscription({ config, db, })
 +
-+
-+// ends: involve logics in packages/dev-env/src/bsky.ts   <<<<<<<<<<<<<
-+
-+  const server = bsky.BskyAppView.create({ config, signingKey })
-+// starts: involve logics in packages/dev-env/src/bsky.ts >>>>>>>>>>>>>
 +  const sub = new bsky.RepoSubscription({
 +      service: env.repoProvider,
 +      db,
 +      idResolver: dataplane.idResolver,
 +    })
-+// ends: involve logics in packages/dev-env/src/bsky.ts   <<<<<<<<<<<<<
 +
-+  await server.start()
-+  bsyncSub.start() // backports from packages/dev-env/src/bsky.ts
-+  sub.start() // involve logics in packages/dev-env/src/bsky.ts
++// ends: backports from packages/dev-env/src/bsky.ts   <<<<<<<<<<<<<
++
++  const server = bsky.BskyAppView.create({ config, signingKey })
++  const startPromise = server.start().then(() => {
++    bsyncSub.start() // backports from packages/dev-env/src/bsky.ts
++    sub.start()      // backports from packages/dev-env/src/bsky.ts
++  })
+ 
    // Graceful shutdown (see also https://aws.amazon.com/blogs/containers/graceful-shutdowns-with-ecs/)
-   const shutdown = async () => {
--    await bsky.destroy()
-+    await server.destroy()
-+    await bsyncSub.destroy()
-+    await dataplane.destroy()
-+    await sub.destroy()
-+    await db.close()
-   }
-   process.on('SIGTERM', shutdown)
-   process.on('disconnect', shutdown) // when clustering
-@@ -20,6 +67,11 @@ const main = async () => {
+   let shutdownPromise: Promise<void> | undefined
+@@ -27,7 +68,13 @@ const main = async () => {
+         console.error('failed to start AppView before shutdown', err)
+         process.exitCode = 1
+       })
+-      .then(() => bsky.destroy())
++      .then(async () => {
++        await server.destroy()
++        await sub.destroy()
++        await bsyncSub.destroy()
++        await dataplane.destroy()
++        await db.close()
++      })
+       .catch((err) => {
+         console.error('failed to shut down AppView cleanly', err)
+         process.exitCode = 1
+@@ -49,8 +96,20 @@ const main = async () => {
  
  const getEnv = () => ({
    serviceSigningKey: process.env.BSKY_SERVICE_SIGNING_KEY || undefined,
@@ -84,4 +92,13 @@ index 19287a32b..43f79f4bd 100644
 +  repoProvider:      process.env.BSKY_REPO_PROVIDER       || ''
  })
  
- const maybeParseInt = (str: string | undefined) => {
++const maybeParseInt = (str: string | undefined) => {
++  if (!str) return
++  const int = parseInt(str, 10)
++  if (isNaN(int)) return
++  return int
++}
++
+ const parseWorkerCount = (value: string | undefined) => {
+   if (!value) return
+   const workerCount = Number(value)
